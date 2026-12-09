@@ -84,6 +84,7 @@ services:
     ports: ["4040:4040"]
     volumes:
       - ./streaming:/app
+      - ./data:/data
       - spark-ivy:/ivy
 
 volumes:
