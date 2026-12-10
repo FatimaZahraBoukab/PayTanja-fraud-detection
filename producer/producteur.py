@@ -60,11 +60,12 @@ def main():
     parser.add_argument("--rate", type=float, default=20, help="transactions/s")
     parser.add_argument("--duree", type=int, default=0, help="secondes (0 = infini)")
     parser.add_argument("--taux-fraude", type=float, default=0.03)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=None,
+                        help="graine du flux (aléatoire si absente)")
     args = parser.parse_args()
 
-    rng = random.Random(args.seed)
-    cartes = construire_cartes(rng)
+    cartes = construire_cartes(random.Random(42))  # profils des 500 cartes : stables
+    rng = random.Random(args.seed)                 # flux : différent à chaque lancement
     ids = list(cartes)
 
     producer = Producer({
