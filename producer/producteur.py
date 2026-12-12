@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Générateur de transactions PayTanja -> Kafka (topic 'transactions')."""
 import argparse
+import os
 import json
 import random
 import time
@@ -9,7 +10,7 @@ from datetime import datetime, timezone
 
 from confluent_kafka import Producer
 
-BOOTSTRAP = "localhost:9092,localhost:9094,localhost:9096"
+BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092,localhost:9094,localhost:9096")
 TOPIC = "transactions"
 NB_CARTES = 500
 NB_MARCHANDS = 100
@@ -124,8 +125,10 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        producer.flush(10)
-        print(f"Terminé : envoyées={stats['ok']} erreurs={stats['ko']} fraudes injectées={stats['fraudes']}")
+        restants = producer.flush(15)
+        print(f"Terminé : envoyées={stats['ok']} erreurs={stats['ko']} non livrées={restants} fraudes injectées={stats['fraudes']}")
+        if restants:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Envoie UNE transaction d'une carte avec un montant donné."""
 import json
+import os
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -10,7 +11,7 @@ from confluent_kafka import Producer
 carte = sys.argv[1]
 montant = float(sys.argv[2])
 
-p = Producer({"bootstrap.servers": "localhost:9092,localhost:9094,localhost:9096",
+p = Producer({"bootstrap.servers": os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092,localhost:9094,localhost:9096"),
               "acks": "all", "enable.idempotence": True})
 tx = {"tx_id": str(uuid.uuid4()), "carte_id": carte, "marchand_id": "M001",
       "ville": "Tanger", "lat": 35.7595, "lon": -5.834, "montant": montant,
