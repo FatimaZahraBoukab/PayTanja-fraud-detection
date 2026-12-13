@@ -85,6 +85,7 @@ services:
     volumes:
       - ./streaming:/app
       - ./data:/data
+      - ./batch:/app/batch
       - spark-ivy:/ivy
 
   producteur:
@@ -97,7 +98,29 @@ services:
     volumes:
       - ./producer:/app
 
+  airflow:
+    build: ./airflow
+    image: paytanja-airflow:local
+    container_name: airflow
+    profiles: ["airflow"]
+    user: "0"
+    command: ["airflow", "standalone"]
+    mem_limit: 3g
+    ports: ["8080:8080"]
+    environment:
+      AIRFLOW_HOME: /opt/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "15"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./batch:/app/batch
+      - ./data:/data
+      - spark-ivy:/ivy
+      - airflow-home:/opt/airflow
+
 volumes:
+  airflow-home:
   spark-ivy:
   cassandra-1-data:
   kafka-1-data:
