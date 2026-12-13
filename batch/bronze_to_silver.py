@@ -34,3 +34,17 @@ n_silver = silver.count()
 
 silver.writeTo("lake.silver.transactions").overwritePartitions()
 print(f">> Bronze->Silver (jour={jour or 'tous'}) : bronze={n_bronze} silver={n_silver} rejetées={n_bronze - n_silver}")
+
+# ---- Alertes : Bronze -> Silver (dédoublonnées, uniquement sur des transactions présentes dans Silver) ----
+spark.sql("""CREATE TABLE IF NOT EXISTS lake.silver.alertes (
+    tx_id STRING, carte_id STRING, regle STRING, score DOUBLE,
+    event_time TIMESTAMP, alerte_time TIMESTAMP)
+    USING iceberg PARTITIONED BY (days(event_time))""")
+alertes_b = spark.table("lake.bronze.alertes")
+if jour:
+    alertes_b = alertes_b.filter(F.to_date("event_time") == F.lit(jour).cast("date"))
+silver_al = (alertes_b.dropDuplicates(["tx_id", "regle"])
+             .join(silver.select("tx_id"), "tx_id", "left_semi")
+             .select("tx_id", "carte_id", "regle", "score", "event_time", "alerte_time"))
+silver_al.writeTo("lake.silver.alertes").overwritePartitions()
+print(f">> Bronze->Silver alertes (jour={jour or 'tous'}) : {silver_al.count()} alertes")

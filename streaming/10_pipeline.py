@@ -103,7 +103,10 @@ def batch_service(df, batch_id):
             raise RuntimeError(f"{echecs} écritures Cassandra en échec")
 
     # La table de moyennes est relue à chaque batch : une mise à jour nocturne est vue sans redémarrage
-    moyennes = spark.table("lake.gold.moyennes_par_carte").select("carte_id", "moyenne")
+    try:
+        moyennes = spark.table("lake.gold.moyennes_par_carte").select("carte_id", "moyenne")
+    except Exception:   # Gold pas encore créé (jour 0) : pas de référence, donc pas d'alerte montant
+        moyennes = spark.createDataFrame([], "carte_id string, moyenne double")
     suspects = (df.join(F.broadcast(moyennes), "carte_id", "left")
                   .filter(F.col("moyenne").isNotNull()
                           & (F.col("montant") > F.lit(FACTEUR_MONTANT) * F.col("moyenne"))))

@@ -1,0 +1,17 @@
+>> Test depuis 2026-12-13 22:54:25 UTC : 7860 transactions | référence (avant) : 6485 transactions, 500 cartes
+>> Pollution de la référence : 76/500 cartes (15.2 %) ont une fraude « montant » dans leur historique
+>> MONTANT (déployée, facteur 10) : fraudes injectées=121 alertes=106 vrais positifs=106 | précision=100.0 % rappel=87.6 %
+>> RAFALE (seuil > 5 en 1 min) : rafales injectées=107 détectées=107 alertes=712 alertes justes=304 | précision (par alerte)=42.7 % rappel (par rafale)=100.0 % | alertes par rafale détectée=2.84
+>> SENSIBILITÉ montant : référence | facteur | alertes | précision | rappel
+>>   moyenne (déployée) | x5 | 121 | 100.0 % | 100.0 %
+>>   moyenne (déployée) | x10 | 106 | 100.0 % | 87.6 %
+>>   moyenne (déployée) | x15 | 66 | 100.0 % | 54.5 %
+>>   moyenne hors fraudes (oracle) | x5 | 121 | 100.0 % | 100.0 %
+>>   moyenne hors fraudes (oracle) | x10 | 121 | 100.0 % | 100.0 %
+>>   moyenne hors fraudes (oracle) | x15 | 81 | 100.0 % | 66.9 %
+>>   médiane | x5 | 121 | 100.0 % | 100.0 %
+>>   médiane | x10 | 121 | 100.0 % | 100.0 %
+>>   médiane | x15 | 82 | 100.0 % | 67.8 %
+>> LATENCE (s) : règle | alertes | min | moy | p95 | max | % > 5 s
+>>   rafale | 712 | 0.93 | 2.48 | 3.85 | 10.97 | 0.7 %
+>>   montant_anormal | 106 | 1.00 | 2.53 | 4.00 | 10.24 | 1.9 %
