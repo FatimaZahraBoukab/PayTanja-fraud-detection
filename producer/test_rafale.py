@@ -7,10 +7,12 @@ import uuid
 from datetime import datetime, timezone
 
 from confluent_kafka import Producer
+from pseudo import pseudonymiser
 
 carte = sys.argv[1] if len(sys.argv) > 1 else "CTEST"
 nb = int(sys.argv[2]) if len(sys.argv) > 2 else 7
 
+carte = pseudonymiser(carte)
 p = Producer({"bootstrap.servers": os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092,localhost:9094,localhost:9096"),
               "acks": "all", "enable.idempotence": True})
 for _ in range(nb):

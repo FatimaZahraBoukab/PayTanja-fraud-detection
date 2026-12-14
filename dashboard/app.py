@@ -7,6 +7,7 @@ from collections import deque
 
 import pandas as pd
 import streamlit as st
+from pseudo import pseudonymiser
 from cassandra.cluster import Cluster
 from confluent_kafka import Consumer
 
@@ -79,7 +80,9 @@ def tableau_de_bord():
 tableau_de_bord()
 
 st.subheader("20 dernières transactions d'une carte (Cassandra)")
-carte = st.text_input("carte_id", "C0001")
+carte_brute = st.text_input("Numéro de carte (réel)", "C0001")
+carte = pseudonymiser(carte_brute.strip()) if carte_brute else ""
+st.caption(f"Pseudonyme recherché : {carte}")
 if carte:
     lignes = session_cassandra().execute(
         "SELECT event_time, tx_id, marchand_id, ville, montant "

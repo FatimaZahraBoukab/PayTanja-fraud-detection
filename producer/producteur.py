@@ -9,6 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 from confluent_kafka import Producer
+from pseudo import pseudonymiser
 
 BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092,localhost:9094,localhost:9096")
 TOPIC = "transactions"
@@ -45,7 +46,7 @@ def creer_tx(carte_id, info, rng, montant=None, fraude=None, marchand=None):
         montant = max(5.0, rng.gauss(info["moyenne"], info["moyenne"] * 0.3))
     return {
         "tx_id": str(uuid.uuid4()),
-        "carte_id": carte_id,
+        "carte_id": pseudonymiser(carte_id),   # pseudonyme dès l'ingestion
         "marchand_id": marchand or rng.choice(MARCHANDS_NORMAUX),
         "ville": info["ville"],
         "lat": round(lat + rng.uniform(-0.02, 0.02), 5),
@@ -101,6 +102,7 @@ def main():
     debut = time.time()
     prochain = debut
     dernier_rapport = debut
+    print("pseudonymisation de carte_id :", "ACTIVE" if os.environ.get("PSEUDO_KEY") else "INACTIVE")
     print(f"Producteur démarré : {args.rate} tx/s sur le topic '{TOPIC}'. Ctrl+C pour arrêter.")
     try:
         while args.duree == 0 or time.time() - debut < args.duree:

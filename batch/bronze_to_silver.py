@@ -20,7 +20,7 @@ if jour:
 bronze.persist()
 n_bronze = bronze.count()
 
-valide = (F.col("carte_id").rlike("^C[0-9]{4}$")      # exclut les cartes de test (CTEST, CPOS...)
+valide = (F.col("carte_id").rlike("^(C[0-9]{4}|P[0-9a-f]{16})$")      # exclut les cartes de test (CTEST, CPOS...)
           & (F.col("montant") > 0)
           & F.col("ville").isin(VILLES)
           & (F.col("devise") == "MAD"))

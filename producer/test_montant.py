@@ -7,10 +7,12 @@ import uuid
 from datetime import datetime, timezone
 
 from confluent_kafka import Producer
+from pseudo import pseudonymiser
 
 carte = sys.argv[1]
 montant = float(sys.argv[2])
 
+carte = pseudonymiser(carte)
 p = Producer({"bootstrap.servers": os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092,localhost:9094,localhost:9096"),
               "acks": "all", "enable.idempotence": True})
 tx = {"tx_id": str(uuid.uuid4()), "carte_id": carte, "marchand_id": "M001",

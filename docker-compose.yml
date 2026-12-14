@@ -95,6 +95,7 @@ services:
     profiles: ["producteur"]
     environment:
       KAFKA_BOOTSTRAP: "kafka-1:19092,kafka-2:19092,kafka-3:19092"
+      PSEUDO_KEY: "${PSEUDO_KEY:-}"
     volumes:
       - ./producer:/app
 
@@ -130,6 +131,7 @@ services:
     environment:
       KAFKA_BOOTSTRAP: "kafka-1:19092,kafka-2:19092,kafka-3:19092"
       CASSANDRA_HOST: "cassandra-1"
+      PSEUDO_KEY: "${PSEUDO_KEY:-}"
     volumes:
       - ./dashboard:/app
 
