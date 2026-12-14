@@ -120,7 +120,22 @@ def batch_service(df, batch_id):
                 F.lit("montant_anormal").alias("regle"), F.lit(1.0).alias("score"),
                 F.col("montant"), F.col("moyenne"), F.col("event_time"),
                 F.current_timestamp().alias("alerte_time"))).alias("value")))
-    print(f"[service {batch_id}] {len(lignes)} tx -> Cassandra | {nb} alerte(s) montant", flush=True)
+    # Règle bonus : commerçant à risque (liste de surveillance relue à chaque batch)
+    try:
+        liste = spark.table("lake.ref.commercants_surveilles").select("marchand_id")
+    except Exception:   # table absente : pas de liste, donc pas d'alerte
+        liste = spark.createDataFrame([], "marchand_id string")
+    risque = df.join(F.broadcast(liste), "marchand_id", "left_semi")
+    nb_r = risque.count()
+    if nb_r:
+        publier_kafka(risque.select(
+            F.col("tx_id").alias("key"),
+            F.to_json(F.struct(
+                F.col("tx_id"), F.col("carte_id"),
+                F.lit("commercant_risque").alias("regle"), F.lit(1.0).alias("score"),
+                F.col("marchand_id"), F.col("montant"), F.col("event_time"),
+                F.current_timestamp().alias("alerte_time"))).alias("value")))
+    print(f"[service {batch_id}] {len(lignes)} tx -> Cassandra | {nb} alerte(s) montant | {nb_r} alerte(s) commercant", flush=True)
     suspects.unpersist()
     df.unpersist()
 

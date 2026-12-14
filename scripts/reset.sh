@@ -16,4 +16,5 @@ $KT --create --topic transactions --partitions 6 --replication-factor 3 --config
 $KT --create --topic alertes --partitions 3 --replication-factor 3 --config min.insync.replicas=2
 docker exec spark rm -rf /data/warehouse /data/checkpoints /data/gold /data/pipeline.log
 docker exec cassandra-1 cqlsh -e "TRUNCATE paytanja.transactions_par_carte;"
+./scripts/init_ref.sh
 echo "Reset terminé."

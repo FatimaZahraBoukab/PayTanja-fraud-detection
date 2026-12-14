@@ -24,6 +24,8 @@ VILLES = {
     "Agadir": (30.4278, -9.5981),
 }
 MARCHANDS = [f"M{i:03d}" for i in range(1, NB_MARCHANDS + 1)]
+MARCHANDS_NORMAUX = MARCHANDS[:95]   # M001 à M095
+MARCHANDS_RISQUE = MARCHANDS[95:]    # M096 à M100 : liste de surveillance
 
 
 def construire_cartes(rng):
@@ -37,14 +39,14 @@ def construire_cartes(rng):
     return cartes
 
 
-def creer_tx(carte_id, info, rng, montant=None, fraude=None):
+def creer_tx(carte_id, info, rng, montant=None, fraude=None, marchand=None):
     lat, lon = VILLES[info["ville"]]
     if montant is None:
         montant = max(5.0, rng.gauss(info["moyenne"], info["moyenne"] * 0.3))
     return {
         "tx_id": str(uuid.uuid4()),
         "carte_id": carte_id,
-        "marchand_id": rng.choice(MARCHANDS),
+        "marchand_id": marchand or rng.choice(MARCHANDS_NORMAUX),
         "ville": info["ville"],
         "lat": round(lat + rng.uniform(-0.02, 0.02), 5),
         "lon": round(lon + rng.uniform(-0.02, 0.02), 5),
@@ -61,6 +63,7 @@ def main():
     parser.add_argument("--rate", type=float, default=20, help="transactions/s")
     parser.add_argument("--duree", type=int, default=0, help="secondes (0 = infini)")
     parser.add_argument("--taux-fraude", type=float, default=0.03)
+    parser.add_argument("--taux-commercant", type=float, default=0.01)
     parser.add_argument("--seed", type=int, default=None,
                         help="graine du flux (aléatoire si absente)")
     args = parser.parse_args()
@@ -112,6 +115,10 @@ def main():
                 # Fraude 2 : rafale de 6 à 8 transactions de la même carte
                 for _ in range(rng.randint(6, 8)):
                     envoyer(creer_tx(carte_id, info, rng, None, "rafale"))
+            elif r < args.taux_fraude + args.taux_commercant:
+                # Fraude 3 (bonus) : transaction chez un commerçant de la liste de surveillance
+                envoyer(creer_tx(carte_id, info, rng, None, "commercant_risque",
+                                 rng.choice(MARCHANDS_RISQUE)))
             else:
                 envoyer(creer_tx(carte_id, info, rng))
 

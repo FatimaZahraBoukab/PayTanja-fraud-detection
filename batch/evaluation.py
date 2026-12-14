@@ -90,3 +90,11 @@ for r in (lat.groupBy("regle")
                   F.round(100 * F.avg(F.when(F.col("d") > 5, 1).otherwise(0)), 1).alias("sup5"))
              .collect()):
     print(f">>   {r['regle']} | {r['n']} | {r['mn']} | {r['moy']} | {r['p95']} | {r['mx']} | {r['sup5']} %")
+
+# ---------------- Règle commerçant à risque (bonus) ----------------
+n_pos_c = test.filter(F.col("fraude_injectee") == "commercant_risque").count()
+alerted_c = test.join(al.filter(F.col("regle") == "commercant_risque").select("tx_id").distinct(), "tx_id")
+n_alert_c = alerted_c.count()
+tp_c = alerted_c.filter(F.col("fraude_injectee") == "commercant_risque").count()
+print(f">> COMMERCANT À RISQUE : fraudes injectées={n_pos_c} alertes={n_alert_c} vrais positifs={tp_c} "
+      f"| précision={pct(ratio(tp_c, n_alert_c))} rappel={pct(ratio(tp_c, n_pos_c))}")
