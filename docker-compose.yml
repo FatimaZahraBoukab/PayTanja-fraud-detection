@@ -119,6 +119,20 @@ services:
       - spark-ivy:/ivy
       - airflow-home:/opt/airflow
 
+  dashboard:
+    build: ./dashboard
+    image: paytanja-dashboard:local
+    container_name: dashboard
+    profiles: ["dashboard"]
+    working_dir: /app
+    command: ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+    ports: ["8501:8501"]
+    environment:
+      KAFKA_BOOTSTRAP: "kafka-1:19092,kafka-2:19092,kafka-3:19092"
+      CASSANDRA_HOST: "cassandra-1"
+    volumes:
+      - ./dashboard:/app
+
 volumes:
   airflow-home:
   spark-ivy:
