@@ -1,0 +1,12 @@
+>> Entraînement : 6485 transactions (648 frauduleuses) | Test : 10503 (1214 frauduleuses)
+>> MODÈLE : AUC-ROC=0.913 AUC-PR=0.629
+>>   seuil 0.3 : précision=62.7 % rappel=77.4 %
+>>   seuil 0.5 : précision=66.9 % rappel=67.2 %
+>>   seuil 0.7 : précision=75.6 % rappel=12.8 %
+>> RÈGLES (toute alerte sur la transaction) : précision=27.1 % rappel=23.5 %
+>> RAPPEL PAR TYPE DE FRAUDE (transaction par transaction) : type | n | modèle (seuil 0.5) | règles
+>>   rafale | 1047 | 63.8 % | 13.1 %
+>>   commercant_risque | 20 | 5.0 % | 100.0 %
+>>   montant_anormal | 147 | 100.0 % | 87.1 %
+>> IMPORTANCE DES CARACTÉRISTIQUES : nb_tx_60s=0.77, montant=0.12, ratio=0.10, marchand_surveille=0.00
+>> Modèle sauvegardé (/data/models/rf_fraude) et scores écrits dans lake.gold.scores_ml
