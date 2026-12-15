@@ -88,7 +88,7 @@ airflow/     Dockerfile et dags/paytanja_batch.py
 dashboard/   app.py (Streamlit)
 sql/         cassandra_schema.cql
 scripts/     demarrer.sh, arreter.sh, reset.sh, prod.sh, sql.sh, init_ref.sh, evaluer.sh
-docs/        architecture.svg, evaluation_base.txt, ml_score.txt, conformite_loi_09-08.md
+docs/        architecture.svg, evaluation_base.txt, ml_score.txt
 ```
 
 ## 5. Choix techniques justifiés
