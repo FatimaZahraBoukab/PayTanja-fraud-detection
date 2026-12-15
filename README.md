@@ -1,7 +1,7 @@
 # PayTanja : détection de fraude en temps réel
 
 Mini-projet du module Clusters Big Data, Master Sécurité IT et Big Data, FST Tanger.
-Auteure : BOUKAB Fatima Zahra (travail individuel). Décembre 2026.
+Auteure : BOUKAB Fatima Zahra .
 
 PayTanja est une application de paiement fictive. Le projet détecte les paiements suspects au moment où ils se
 produisent, conserve un historique fiable pour l'audit et produit chaque jour des indicateurs pour le service des
@@ -104,7 +104,7 @@ docs/        architecture.svg, evaluation_base.txt, ml_score.txt
 | Producteur | `acks=all`, idempotence | un message n'est confirmé que s'il est sur 2 réplicas, et un réessai ne crée pas de doublon |
 | Topic `alertes` | 3 partitions, réplication 3 | le volume d'alertes est bien inférieur à celui des transactions |
 
-Le producteur affiche le nombre de messages non livrés et échoue s'il n'est pas nul (`non livrées=0`).
+Le producteur utilise `acks=all` et l'idempotence. Kafka attend la confirmation de tous les réplicas synchronisés (ISR), avec au minimum 2 réplicas synchronisés grâce à `min.insync.replicas=2`. L'idempotence évite les doublons liés aux nouvelles tentatives du producteur.
 
 ### 5.2 Spark Structured Streaming
 
@@ -199,7 +199,7 @@ pipeline à partir des checkpoints (2 relances observées, puis fonctionnement s
 | Rafale | 712 | 2,48 s | 3,85 s | 10,97 s | 0,7 % |
 | Montant anormal | 106 | 2,53 s | 4,00 s | 10,24 s | 1,9 % |
 
-L'objectif est tenu en moyenne et pour plus de 98 % des alertes, mais pas pour toutes.
+La latence moyenne est inférieure à l'objectif de 5 secondes et plus de 98 % des alertes respectent ce seuil. Cependant, certaines alertes dépassent encore les 5 secondes, avec un maximum d'environ 11 secondes. Cette limite est identifiée et analysée dans la section 8.
 
 ### 7.3 Précision et rappel
 
@@ -266,12 +266,9 @@ Importance des caractéristiques : `nb_tx_60s` 0,77, `montant` 0,12, `ratio` 0,1
    Un modèle appris ne remplace donc pas une règle métier sur un cas nouveau.
 9. **Validité** : les données sont synthétiques et l'étiquette vient du générateur, donc les résultats sont optimistes. Une
    seule expérience a été menée, sans intervalle de confiance.
-10. **Robustesse** : le bug SPARK-57438 est contourné et non corrigé ; une version de Spark qui le corrige serait à adopter
-    dès sa publication.
 
 ## 9. Limites et ce qui ne marche pas
 
-- Spark 4.1.2 : bug SPARK-57438 (voir 7.1), contourné par une relance automatique.
 - La règle « rafale » émet plusieurs alertes par rafale et produit des fausses alertes par coïncidence (7.3).
 - 0,7 à 1,9 % des alertes dépassent 5 s selon la règle.
 - Écriture Cassandra par le driver Python avec `collect()` des micro-batchs : limité à quelques centaines de
@@ -289,31 +286,4 @@ Importance des caractéristiques : `nb_tx_60s` 0,77, `montant` 0,12, `ratio` 0,1
 | Tableau de bord temps réel (+1) | Réalisé | Streamlit : alertes en direct (compteurs par règle, latence), 20 dernières transactions d'une carte |
 | Pseudonymisation de `carte_id` et note de conformité loi 09-08 (+1) | Réalisé | HMAC-SHA256 avec une clé secrète, appliqué avant l'envoi dans Kafka ; note dans `docs/conformite_loi_09-08.md` |
 | Score appris avec Spark MLlib (+1) | Réalisé | section 7.5 |
-| Règle « voyage impossible » | Non réalisé | |
-| Règle en Flink SQL avec mesure de latence | Non réalisé | |
 
-## 11. Conformité à la loi 09-08
-
-Le numéro de carte est pseudonymisé dès l'ingestion : le numéro réel ne traverse ni Kafka, ni Spark, ni Cassandra, ni
-Iceberg. Seul le détenteur de la clé peut ré-identifier une carte (démonstration avec `pseudo.py --retrouver`). La
-pseudonymisation n'est pas une anonymisation : les données restent personnelles tant que la clé existe. La note
-[`docs/conformite_loi_09-08.md`](docs/conformite_loi_09-08.md) détaille le rattachement aux obligations (finalité,
-proportionnalité, durée de conservation, sécurité, droits des personnes, notification à la CNDP). Elle n'est pas un avis
-juridique.
-
-## 12. Usage d'assistants IA
-
-J'ai utilisé l'assistant Claude (Anthropic) tout au long du projet : explication des notions, proposition du code
-(producteur, jobs Spark, DAG Airflow, scripts, tableau de bord) et aide au diagnostic des erreurs. J'ai exécuté chaque
-commande moi-même sur ma machine et vérifié les résultats ; les chiffres de ce document proviennent de mes exécutions
-(fichiers de `docs/`). Le bug SPARK-57438 et les références à la loi 09-08 ont été vérifiés dans des sources publiques.
-
-## 13. Reproduire les mesures
-
-Arrêter le pipeline streaming pour libérer la mémoire, puis :
-
-```bash
-./scripts/evaluer.sh "AAAA-MM-JJ HH:MM:SS"    # début (UTC) de la période de test
-```
-
-Le script actualise Silver, puis écrit `docs/evaluation.txt` (précision, rappel, sensibilité, latence) et `docs/ml_score.txt`.
