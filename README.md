@@ -1,6 +1,7 @@
 # PayTanja : détection de fraude en temps réel
 
 Mini-projet du module Clusters Big Data, Master Sécurité IT et Big Data, FST Tanger.
+
 Auteure : BOUKAB Fatima Zahra .
 
 PayTanja est une application de paiement fictive. Le projet détecte les paiements suspects au moment où ils se
