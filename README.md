@@ -288,3 +288,6 @@ Importance des caractéristiques : `nb_tx_60s` 0,77, `montant` 0,12, `ratio` 0,1
 | Pseudonymisation de `carte_id` et note de conformité loi 09-08 (+1) | Réalisé | HMAC-SHA256 avec une clé secrète, appliqué avant l'envoi dans Kafka ; note dans `docs/conformite_loi_09-08.md` |
 | Score appris avec Spark MLlib (+1) | Réalisé | section 7.5 |
 
+## Usage d'assistants IA
+J'ai utilisé l'assistant Claude (Anthropic) tout au long du projet : explication des notions, aide au diagnostic des erreurs et aide de rédaction de la documentation. 
+
